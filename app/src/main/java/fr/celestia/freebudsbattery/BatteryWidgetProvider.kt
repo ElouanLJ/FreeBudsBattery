@@ -8,7 +8,24 @@ import android.widget.RemoteViews
 
 class BatteryWidgetProvider : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
+        val prefs = context.getSharedPreferences("widget_diagnostics", Context.MODE_PRIVATE)
+        prefs.edit()
+            .putInt("on_update_count", prefs.getInt("on_update_count", 0) + 1)
+            .putLong("last_update", System.currentTimeMillis())
+            .putString("last_ids", ids.joinToString(","))
+            .apply()
+
         ids.forEach { updateWidget(context, manager, it) }
+    }
+
+    override fun onEnabled(context: Context) {
+        context.getSharedPreferences("widget_diagnostics", Context.MODE_PRIVATE)
+            .edit().putBoolean("provider_enabled", true).apply()
+    }
+
+    override fun onDisabled(context: Context) {
+        context.getSharedPreferences("widget_diagnostics", Context.MODE_PRIVATE)
+            .edit().putBoolean("provider_enabled", false).putString("last_ids", "").apply()
     }
 
     companion object {
