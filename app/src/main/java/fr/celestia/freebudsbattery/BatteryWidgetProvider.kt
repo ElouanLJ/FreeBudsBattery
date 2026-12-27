@@ -7,6 +7,17 @@ import android.content.Context
 import android.widget.RemoteViews
 
 class BatteryWidgetProvider : AppWidgetProvider() {
+    override fun onReceive(context: Context, intent: android.content.Intent) {
+        val ids = intent.getIntArrayExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS) ?: intArrayOf()
+        context.getSharedPreferences("widget_diagnostics", Context.MODE_PRIVATE)
+            .edit()
+            .putString("last_widget_broadcast", intent.action ?: "action inconnue")
+            .putString("last_widget_broadcast_ids", ids.joinToString(","))
+            .putLong("last_widget_broadcast_time", System.currentTimeMillis())
+            .apply()
+        super.onReceive(context, intent)
+    }
+
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
         val prefs = context.getSharedPreferences("widget_diagnostics", Context.MODE_PRIVATE)
         prefs.edit()
