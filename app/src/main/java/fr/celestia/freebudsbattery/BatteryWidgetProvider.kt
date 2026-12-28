@@ -8,6 +8,10 @@ import android.content.Context
 import android.content.Intent
 import android.widget.RemoteViews
 import java.io.IOException
+import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.WorkManager
+import java.util.concurrent.TimeUnit
 
 class BatteryWidgetProvider : AppWidgetProvider() {
     override fun onReceive(context: Context, intent: Intent) {
@@ -48,17 +52,31 @@ class BatteryWidgetProvider : AppWidgetProvider() {
     }
 
     override fun onEnabled(context: Context) {
+        scheduleAutomaticRefresh(context)
         context.getSharedPreferences("widget_diagnostics", Context.MODE_PRIVATE)
             .edit().putBoolean("provider_enabled", true).apply()
     }
 
     override fun onDisabled(context: Context) {
+        WorkManager.getInstance(context).cancelUniqueWork(AUTO_REFRESH_WORK)
+        WorkManager.getInstance(context).cancelUniqueWork(CONNECT_REFRESH_WORK)
         context.getSharedPreferences("widget_diagnostics", Context.MODE_PRIVATE)
             .edit().putBoolean("provider_enabled", false).putString("last_ids", "").apply()
     }
 
     companion object {
         const val ACTION_REFRESH = "fr.celestia.freebudsbattery.REFRESH_BATTERY"
+        const val AUTO_REFRESH_WORK = "freebuds_periodic_battery_refresh"
+        const val CONNECT_REFRESH_WORK = "freebuds_connect_battery_refresh"
+
+        fun scheduleAutomaticRefresh(context: Context) {
+            val request = PeriodicWorkRequestBuilder<BatteryRefreshWorker>(15, TimeUnit.MINUTES).build()
+            WorkManager.getInstance(context).enqueueUniquePeriodicWork(
+                AUTO_REFRESH_WORK,
+                ExistingPeriodicWorkPolicy.KEEP,
+                request
+            )
+        }
 
         fun updateAll(context: Context) {
             val manager = AppWidgetManager.getInstance(context)
