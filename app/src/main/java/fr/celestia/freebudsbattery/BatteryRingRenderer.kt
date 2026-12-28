@@ -47,11 +47,11 @@ object BatteryRingRenderer {
 
         val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = 0xFFFFFFFF.toInt()
-            textSize = 17f
+            textSize = 22f
             textAlign = Paint.Align.CENTER
             typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
         }
-        canvas.drawText(if (valid) "$level%" else "--", 48f, 76f, textPaint)
+        canvas.drawText(if (valid) "$level" else "--", 48f, 77f, textPaint)
         canvas.restore()
         return bitmap
     }
