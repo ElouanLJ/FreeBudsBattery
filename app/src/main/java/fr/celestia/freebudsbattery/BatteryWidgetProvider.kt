@@ -42,6 +42,7 @@ class BatteryWidgetProvider : AppWidgetProvider() {
     }
 
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
+        scheduleAutomaticRefresh(context)
         val prefs = context.getSharedPreferences("widget_diagnostics", Context.MODE_PRIVATE)
         prefs.edit()
             .putInt("on_update_count", prefs.getInt("on_update_count", 0) + 1)
