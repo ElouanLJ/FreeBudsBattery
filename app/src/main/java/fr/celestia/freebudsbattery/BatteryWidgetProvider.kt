@@ -87,14 +87,14 @@ class BatteryWidgetProvider : AppWidgetProvider() {
             val left = prefs.getInt("left", -1)
             val right = prefs.getInt("right", -1)
             val case = prefs.getInt("case", -1)
-            val sizeDp = 68
+            val sizeDp = 58
             val views = RemoteViews(context.packageName, R.layout.battery_widget).apply {
                 setImageViewBitmap(R.id.left_ring, BatteryRingRenderer.render(context, left, R.drawable.ic_earbud_left, sizeDp))
                 setImageViewBitmap(R.id.right_ring, BatteryRingRenderer.render(context, right, R.drawable.ic_earbud_right, sizeDp))
                 setImageViewBitmap(R.id.case_ring, BatteryRingRenderer.render(context, case, R.drawable.ic_charging_case, sizeDp))
-                setViewLayoutHeight(R.id.left_ring, sizeDp.toFloat(), android.util.TypedValue.COMPLEX_UNIT_DIP)
-                setViewLayoutHeight(R.id.right_ring, sizeDp.toFloat(), android.util.TypedValue.COMPLEX_UNIT_DIP)
-                setViewLayoutHeight(R.id.case_ring, sizeDp.toFloat(), android.util.TypedValue.COMPLEX_UNIT_DIP)
+                setViewLayoutHeight(R.id.left_ring, 60f, android.util.TypedValue.COMPLEX_UNIT_DIP)
+                setViewLayoutHeight(R.id.right_ring, 60f, android.util.TypedValue.COMPLEX_UNIT_DIP)
+                setViewLayoutHeight(R.id.case_ring, 60f, android.util.TypedValue.COMPLEX_UNIT_DIP)
                 val refreshIntent = Intent(context, BatteryWidgetProvider::class.java).apply { action = ACTION_REFRESH }
                 val pending = PendingIntent.getBroadcast(
                     context, id, refreshIntent,
