@@ -41,7 +41,7 @@ object BatteryRingRenderer {
 
         // Device pictogram sits in the middle of the open ring, slightly below center.
         context.getDrawable(iconRes)?.let { icon ->
-            icon.setBounds(Rect(27, 28, 53, 59))
+            icon.setBounds(Rect(27, 24, 53, 55))
             icon.draw(canvas)
         }
 
