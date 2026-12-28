@@ -7,11 +7,16 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Bundle
 import android.view.Gravity
+import android.view.View
 import android.widget.Button
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import java.text.SimpleDateFormat
@@ -21,64 +26,19 @@ import java.util.Locale
 class MainActivity : Activity() {
     private lateinit var diagnostic: TextView
     private lateinit var batteryStatus: TextView
+    private lateinit var leftValue: TextView
+    private lateinit var rightValue: TextView
+    private lateinit var caseValue: TextView
+    private lateinit var connectionStatus: TextView
+
+    private val pageColor = Color.rgb(13, 17, 26)
+    private val cardColor = Color.rgb(25, 31, 43)
+    private val mutedColor = Color.rgb(157, 168, 185)
+    private val accentColor = Color.rgb(125, 111, 255)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
-        val layout = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER_HORIZONTAL
-            setPadding(32, 48, 32, 32)
-        }
-
-        val status = TextView(this).apply {
-            textSize = 16f
-            setTextColor(0xFF202020.toInt())
-            text = "FreeBuds Battery\n\nLecture directe des batteries des FreeBuds SE 2."
-        }
-        batteryStatus = TextView(this).apply {
-            textSize = 16f
-            setTextColor(0xFF202020.toInt())
-            text = "Gauche : --    Droite : --    Boîtier : --"
-        }
-        diagnostic = TextView(this).apply {
-            textSize = 14f
-            setTextColor(0xFF202020.toInt())
-        }
-
-        val readBattery = Button(this).apply {
-            text = "Lire les 3 niveaux de batterie"
-            setOnClickListener { requestBatteryRead() }
-        }
-        val addWidget = Button(this).apply {
-            text = "Ajouter le widget à l'écran d'accueil"
-            setOnClickListener { requestWidgetPin() }
-        }
-        val refresh = Button(this).apply {
-            text = "Actualiser le diagnostic"
-            setOnClickListener { refreshDiagnostic() }
-        }
-
-        layout.addView(status, LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
-        ))
-        layout.addView(batteryStatus, LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
-        ).apply { topMargin = 18 })
-        layout.addView(readBattery, LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
-        ).apply { topMargin = 12 })
-        layout.addView(addWidget, LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
-        ).apply { topMargin = 12 })
-        layout.addView(refresh, LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
-        ).apply { topMargin = 8 })
-        layout.addView(diagnostic, LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
-        ).apply { topMargin = 24 })
-
-        setContentView(layout)
+        buildInterface()
         showSavedBattery()
         BatteryWidgetProvider.updateAll(this)
         refreshDiagnostic()
@@ -91,6 +51,146 @@ class MainActivity : Activity() {
             showSavedBattery()
         }
     }
+
+    private fun buildInterface() {
+        val scroll = ScrollView(this).apply {
+            setBackgroundColor(pageColor)
+            isFillViewport = true
+        }
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(22), dp(28), dp(22), dp(28))
+        }
+        scroll.addView(root)
+
+        val eyebrow = text("HUAWEI AUDIO  •  SE 2", 11f, mutedColor, true)
+        root.addView(eyebrow)
+        root.addView(text("FreeBuds Battery", 30f, Color.WHITE, true).apply {
+            setPadding(0, dp(5), 0, dp(4))
+        })
+        root.addView(text("Le niveau de batterie, en un coup d’œil.", 14f, mutedColor))
+
+        val statusCard = panel().apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(16), dp(13), dp(16), dp(13))
+        }
+        connectionStatus = text("●  En attente des écouteurs", 13f, Color.rgb(190, 183, 255), true)
+        statusCard.addView(connectionStatus, LinearLayout.LayoutParams(0, dp(26), 1f))
+        root.addView(statusCard, marginParams(top = 24))
+
+        root.addView(text("NIVEAUX DE BATTERIE", 11f, mutedColor, true).apply {
+            setPadding(dp(2), dp(25), 0, dp(12))
+        })
+        val batteryCard = panel().apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            setPadding(dp(8), dp(20), dp(8), dp(18))
+        }
+        val leftColumn = batteryColumn("GAUCHE").also { leftValue = it.second }
+        val rightColumn = batteryColumn("DROITE").also { rightValue = it.second }
+        val caseColumn = batteryColumn("BOÎTIER").also { caseValue = it.second }
+        batteryCard.addView(leftColumn.first, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        batteryCard.addView(rightColumn.first, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        batteryCard.addView(caseColumn.first, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        root.addView(batteryCard)
+
+        batteryStatus = text("Les données apparaîtront ici après la première lecture.", 12f, mutedColor)
+        root.addView(batteryStatus, marginParams(top = 12))
+
+        val readButton = Button(this).apply {
+            text = "Actualiser les batteries"
+            isAllCaps = false
+            textSize = 15f
+            setTextColor(Color.WHITE)
+            background = rounded(accentColor, 18)
+            setPadding(dp(12), dp(8), dp(12), dp(8))
+            setOnClickListener { requestBatteryRead() }
+        }
+        root.addView(readButton, LinearLayout.LayoutParams(-1, dp(54)).apply { topMargin = dp(22) })
+
+        val widgetButton = Button(this).apply {
+            text = "Ajouter / gérer le widget"
+            isAllCaps = false
+            textSize = 14f
+            setTextColor(Color.WHITE)
+            background = rounded(Color.rgb(48, 56, 73), 18)
+            setOnClickListener { requestWidgetPin() }
+        }
+        root.addView(widgetButton, LinearLayout.LayoutParams(-1, dp(50)).apply { topMargin = dp(10) })
+
+        root.addView(text("MISE À JOUR AUTOMATIQUE", 11f, mutedColor, true).apply {
+            setPadding(dp(2), dp(26), 0, dp(8))
+        })
+        root.addView(panel().apply {
+            setPadding(dp(16), dp(14), dp(16), dp(14))
+            addView(text("Le widget vérifie les batteries périodiquement et lors de la reconnexion Bluetooth. Android peut décaler certaines actualisations pour économiser la batterie.", 13f, mutedColor))
+        })
+
+        val diagnosticTitle = text("DIAGNOSTIC", 11f, mutedColor, true).apply {
+            setPadding(dp(2), dp(26), 0, dp(8))
+        }
+        root.addView(diagnosticTitle)
+        diagnostic = text("", 11f, mutedColor).apply { setPadding(dp(16), dp(14), dp(16), dp(14)) }
+        val diagnosticPanel = panel().apply { addView(diagnostic) }
+        root.addView(diagnosticPanel)
+        val refreshDiagnosticButton = Button(this).apply {
+            text = "Actualiser le diagnostic"
+            isAllCaps = false
+            setTextColor(Color.WHITE)
+            background = rounded(Color.rgb(48, 56, 73), 16)
+            setOnClickListener { refreshDiagnostic() }
+        }
+        root.addView(refreshDiagnosticButton, LinearLayout.LayoutParams(-1, dp(46)).apply { topMargin = dp(10) })
+        setContentView(scroll)
+    }
+
+    private fun batteryColumn(label: String): Pair<LinearLayout, TextView> {
+        val column = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+        }
+        val icon = TextView(this).apply {
+            text = when (label) { "GAUCHE" -> "◖"; "DROITE" -> "◗"; else -> "▱" }
+            textSize = 27f
+            gravity = Gravity.CENTER
+            setTextColor(Color.WHITE)
+            typeface = Typeface.DEFAULT_BOLD
+        }
+        val value = text("--", 25f, Color.WHITE, true).apply {
+            gravity = Gravity.CENTER
+            setPadding(0, dp(4), 0, dp(2))
+        }
+        val name = text(label, 10f, mutedColor, true).apply { gravity = Gravity.CENTER }
+        column.addView(icon, LinearLayout.LayoutParams(-1, dp(38)))
+        column.addView(value, LinearLayout.LayoutParams(-1, dp(34)))
+        column.addView(name)
+        return column to value
+    }
+
+    private fun panel() = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        background = rounded(cardColor, 22)
+    }
+
+    private fun text(value: String, size: Float, color: Int, bold: Boolean = false) =
+        TextView(this).apply {
+            text = value
+            textSize = size
+            setTextColor(color)
+            if (bold) typeface = Typeface.create("sans-serif", Typeface.BOLD)
+        }
+
+    private fun rounded(color: Int, radius: Int) = GradientDrawable().apply {
+        setColor(color)
+        cornerRadius = dp(radius).toFloat()
+    }
+
+    private fun marginParams(top: Int = 0) = LinearLayout.LayoutParams(-1, -2).apply {
+        topMargin = dp(top)
+    }
+
+    private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 
     private fun requestBatteryRead() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
@@ -116,11 +216,14 @@ class MainActivity : Activity() {
 
     private fun readBatteryInBackground() {
         batteryStatus.text = "Lecture Bluetooth en cours…"
+        connectionStatus.text = "●  Connexion Bluetooth en cours"
         Thread {
             try {
                 val levels = HuaweiBatteryReader.read(this)
                 runOnUiThread {
-                    batteryStatus.text = "Gauche : ${levels.left}%    Droite : ${levels.right}%    Boîtier : ${levels.case}%"
+                    updateValues(levels.left, levels.right, levels.case)
+                    batteryStatus.text = "Dernière lecture : à l’instant"
+                    connectionStatus.text = "●  Batteries actualisées"
                     Toast.makeText(this, "Batteries actualisées.", Toast.LENGTH_SHORT).show()
                     BatteryWidgetProvider.updateAll(this)
                 }
@@ -129,10 +232,17 @@ class MainActivity : Activity() {
                 getSharedPreferences("battery_data", MODE_PRIVATE).edit().putString("last_error", message).apply()
                 runOnUiThread {
                     batteryStatus.text = message
+                    connectionStatus.text = "●  Écouteurs indisponibles"
                     Toast.makeText(this, message, Toast.LENGTH_LONG).show()
                 }
             }
         }.start()
+    }
+
+    private fun updateValues(left: Int, right: Int, case: Int) {
+        leftValue.text = if (left in 0..100) "$left" else "--"
+        rightValue.text = if (right in 0..100) "$right" else "--"
+        caseValue.text = if (case in 0..100) "$case" else "--"
     }
 
     private fun showSavedBattery() {
@@ -140,10 +250,12 @@ class MainActivity : Activity() {
         val left = prefs.getInt("left", -1)
         val right = prefs.getInt("right", -1)
         val case = prefs.getInt("case", -1)
-        batteryStatus.text = if (left >= 0 && right >= 0 && case >= 0) {
-            "Gauche : ${left}%    Droite : ${right}%    Boîtier : ${case}%"
+        updateValues(left, right, case)
+        if (left in 0..100 && right in 0..100 && case in 0..100) {
+            batteryStatus.text = "Dernière lecture enregistrée"
+            connectionStatus.text = "●  Données disponibles"
         } else {
-            prefs.getString("last_error", "Batteries non encore lues.").orEmpty()
+            batteryStatus.text = prefs.getString("last_error", "Les batteries n’ont pas encore été lues.").orEmpty()
         }
     }
 
@@ -157,66 +269,38 @@ class MainActivity : Activity() {
         val supported = prefs.getString("pin_supported", "inconnu")
         val requestResult = prefs.getString("pin_request_result", "aucune demande")
         val requestTime = prefs.getLong("pin_request_time", 0L)
-        val requestTimeText = if (requestTime == 0L) "jamais" else
-            SimpleDateFormat("HH:mm:ss", Locale.getDefault()).format(Date(requestTime))
+        val requestTimeText = if (requestTime == 0L) "jamais" else SimpleDateFormat("HH:mm:ss", Locale.getDefault()).format(Date(requestTime))
         val lastBroadcast = prefs.getString("last_widget_broadcast", "aucun").orEmpty()
         val lastBroadcastIds = prefs.getString("last_widget_broadcast_ids", "").orEmpty()
         val providerEnabled = prefs.getBoolean("provider_enabled", false)
         val updates = prefs.getInt("on_update_count", 0)
         val lastUpdate = prefs.getLong("last_update", 0L)
-        val lastUpdateText = if (lastUpdate == 0L) "jamais" else
-            SimpleDateFormat("HH:mm:ss", Locale.getDefault()).format(Date(lastUpdate))
-
-        diagnostic.text = "DIAGNOSTIC DU WIDGET\n\n" +
-            "Widgets enregistrés par Android : ${ids.size}\n" +
-            "Identifiants actuels : ${ids.joinToString(",").ifBlank { "aucun" }}\n" +
-            "Épinglage pris en charge : $supported\n" +
-            "Dernier résultat de demande : $requestResult\n" +
-            "Dernière demande : $requestTimeText\n" +
-            "Confirmation d'ajout reçue : ${if (callback) "oui" else "non"}\n" +
-            "Identifiants à la confirmation : ${callbackIds.ifBlank { "aucun" }}\n" +
-            "Provider activé : ${if (providerEnabled) "oui" else "non"}\n" +
-            "Dernier broadcast widget : $lastBroadcast\n" +
-            "IDs du broadcast : ${lastBroadcastIds.ifBlank { "aucun" }}\n" +
-            "Appels de mise à jour reçus : $updates\n" +
-            "Dernière mise à jour : $lastUpdateText"
+        val lastUpdateText = if (lastUpdate == 0L) "jamais" else SimpleDateFormat("HH:mm:ss", Locale.getDefault()).format(Date(lastUpdate))
+        diagnostic.text = "Widgets enregistrés : ${ids.size}\nIdentifiants : ${ids.joinToString(",").ifBlank { "aucun" }}\nÉpinglage pris en charge : $supported\nDernier résultat : $requestResult\nDernière demande : $requestTimeText\nConfirmation reçue : ${if (callback) "oui" else "non"}\nIDs confirmation : ${callbackIds.ifBlank { "aucun" }}\nProvider activé : ${if (providerEnabled) "oui" else "non"}\nDernier broadcast : $lastBroadcast\nIDs broadcast : ${lastBroadcastIds.ifBlank { "aucun" }}\nAppels de mise à jour : $updates\nDernière mise à jour : $lastUpdateText"
     }
 
     private fun requestWidgetPin() {
         val manager = AppWidgetManager.getInstance(this)
         val prefs = getSharedPreferences("widget_diagnostics", MODE_PRIVATE)
         val supported = manager.isRequestPinAppWidgetSupported
-        prefs.edit()
-            .putString("pin_supported", if (supported) "oui" else "non")
+        prefs.edit().putString("pin_supported", if (supported) "oui" else "non")
             .putLong("pin_request_time", System.currentTimeMillis())
-            .putString("pin_request_result", "en cours")
-            .apply()
-
+            .putString("pin_request_result", "en cours").apply()
         if (!supported) {
             prefs.edit().putString("pin_request_result", "non pris en charge").apply()
             refreshDiagnostic()
             Toast.makeText(this, "L'ajout direct n'est pas pris en charge par ce lanceur.", Toast.LENGTH_LONG).show()
             return
         }
-
         val provider = ComponentName(this, BatteryWidgetProvider::class.java)
-        val callbackIntent = Intent(this, WidgetPinReceiver::class.java)
-            .setAction("fr.celestia.freebudsbattery.WIDGET_PINNED")
-        val callback = PendingIntent.getBroadcast(
-            this, 1001, callbackIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
+        val callbackIntent = Intent(this, WidgetPinReceiver::class.java).setAction("fr.celestia.freebudsbattery.WIDGET_PINNED")
+        val callback = PendingIntent.getBroadcast(this, 1001, callbackIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val requested = manager.requestPinAppWidget(provider, null, callback)
-        prefs.edit()
-            .putString("pin_request_result", if (requested) "demande acceptée par Android" else "demande refusée par Android")
-            .apply()
+        prefs.edit().putString("pin_request_result", if (requested) "demande acceptée par Android" else "demande refusée par Android").apply()
         refreshDiagnostic()
-        if (!requested) {
-            Toast.makeText(this, "Samsung n'a pas accepté la demande d'ajout du widget.", Toast.LENGTH_LONG).show()
-        }
+        if (!requested) Toast.makeText(this, "Samsung n'a pas accepté la demande d'ajout du widget.", Toast.LENGTH_LONG).show()
     }
 
-    companion object {
-        private const val REQUEST_BLUETOOTH = 42
-    }
+    companion object { private const val REQUEST_BLUETOOTH = 42 }
 }
