@@ -6,7 +6,6 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.graphics.Color
 import android.widget.RemoteViews
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequestBuilder
@@ -88,9 +87,7 @@ class BatteryWidgetProvider : AppWidgetProvider() {
             val left = prefs.getInt("left", -1)
             val right = prefs.getInt("right", -1)
             val case = prefs.getInt("case", -1)
-            val settings = context.getSharedPreferences("widget_settings_$id", Context.MODE_PRIVATE)
-            val sizeDp = settings.getInt("size_dp", 80)
-            val darkBackground = settings.getBoolean("dark_background", false)
+            val sizeDp = 68
             val views = RemoteViews(context.packageName, R.layout.battery_widget).apply {
                 setImageViewBitmap(R.id.left_ring, BatteryRingRenderer.render(context, left, R.drawable.ic_earbud_left, sizeDp))
                 setImageViewBitmap(R.id.right_ring, BatteryRingRenderer.render(context, right, R.drawable.ic_earbud_right, sizeDp))
@@ -98,8 +95,6 @@ class BatteryWidgetProvider : AppWidgetProvider() {
                 setViewLayoutHeight(R.id.left_ring, sizeDp.toFloat(), android.util.TypedValue.COMPLEX_UNIT_DIP)
                 setViewLayoutHeight(R.id.right_ring, sizeDp.toFloat(), android.util.TypedValue.COMPLEX_UNIT_DIP)
                 setViewLayoutHeight(R.id.case_ring, sizeDp.toFloat(), android.util.TypedValue.COMPLEX_UNIT_DIP)
-                setInt(R.id.widget_root, "setBackgroundColor",
-                    if (darkBackground) Color.argb(210, 12, 16, 25) else Color.TRANSPARENT)
                 val refreshIntent = Intent(context, BatteryWidgetProvider::class.java).apply { action = ACTION_REFRESH }
                 val pending = PendingIntent.getBroadcast(
                     context, id, refreshIntent,
