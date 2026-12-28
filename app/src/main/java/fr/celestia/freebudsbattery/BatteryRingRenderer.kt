@@ -10,10 +10,10 @@ import android.graphics.RectF
 object BatteryRingRenderer {
     fun render(context: Context, level: Int, iconRes: Int): Bitmap {
         val density = context.resources.displayMetrics.density
-        val size = (96f * density).toInt().coerceAtLeast(96)
+        val size = (80f * density).toInt().coerceAtLeast(80)
         val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
-        val scale = size / 96f
+        val scale = size / 80f
         canvas.save()
         canvas.scale(scale, scale)
 
@@ -27,12 +27,12 @@ object BatteryRingRenderer {
 
         val track = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.STROKE
-            strokeWidth = 9.5f
+            strokeWidth = 8f
             strokeCap = Paint.Cap.ROUND
             color = 0xFF424548.toInt()
         }
-        val progress = Paint(track).apply { setColor(arcColor) }
-        val arc = RectF(9f, 9f, 87f, 87f)
+        val progress = Paint(track).apply { color = arcColor }
+        val arc = RectF(7f, 7f, 73f, 73f)
         canvas.drawArc(arc, 135f, 270f, false, track)
         if (valid && level > 0) {
             canvas.drawArc(arc, 135f, 270f * level / 100f, false, progress)
@@ -40,18 +40,19 @@ object BatteryRingRenderer {
 
         val icon = context.getDrawable(iconRes)
         if (icon != null) {
-            val iconBounds = Rect(35, 29, 61, 55)
-            icon.setBounds(iconBounds)
+            icon.setBounds(Rect(30, 25, 50, 45))
             icon.draw(canvas)
         }
 
         val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = 0xFFFFFFFF.toInt()
-            textSize = 22f
+            textSize = 18f
             textAlign = Paint.Align.CENTER
             typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
         }
-        canvas.drawText(if (valid) "$level" else "--", 48f, 77f, textPaint)
+        // The value sits below the icon, in the open part of the arc,
+        // rather than overlapping the circular progress stroke.
+        canvas.drawText(if (valid) "$level" else "--", 40f, 76f, textPaint)
         canvas.restore()
         return bitmap
     }
