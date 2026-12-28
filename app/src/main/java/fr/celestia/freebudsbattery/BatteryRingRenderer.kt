@@ -48,9 +48,9 @@ object BatteryRingRenderer {
         // Battery value sits beneath the pictogram, in the opening of the gauge.
         val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = 0xFFFFFFFF.toInt()
-            textSize = 17f
+            textSize = 19f
             textAlign = Paint.Align.CENTER
-            typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
+            typeface = android.graphics.Typeface.create("sans-serif-black", android.graphics.Typeface.NORMAL)
         }
         if (valid) canvas.drawText("$level", 40f, 78f, textPaint)
         canvas.restore()
