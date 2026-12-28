@@ -25,33 +25,34 @@ object BatteryRingRenderer {
             else -> 0xFF00C781.toInt()
         }
 
+        // Thick, open-bottom battery gauge matching the supplied reference.
         val track = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.STROKE
-            strokeWidth = 7f
+            strokeWidth = 9.5f
             strokeCap = Paint.Cap.ROUND
-            color = 0xFF424548.toInt()
+            color = 0xFF414244.toInt()
         }
         val progress = Paint(track).apply { color = arcColor }
-        val arc = RectF(7f, 7f, 73f, 73f)
+        val arc = RectF(5.5f, 5.5f, 74.5f, 74.5f)
         canvas.drawArc(arc, 135f, 270f, false, track)
         if (valid && level > 0) {
             canvas.drawArc(arc, 135f, 270f * level / 100f, false, progress)
         }
 
-        val icon = context.getDrawable(iconRes)
-        if (icon != null) {
-            // Larger device pictogram, visually balanced inside the ring.
-            icon.setBounds(Rect(27, 21, 53, 47))
+        // Device pictogram sits in the middle of the open ring, slightly below center.
+        context.getDrawable(iconRes)?.let { icon ->
+            icon.setBounds(Rect(29, 30, 51, 56))
             icon.draw(canvas)
         }
 
+        // Battery value sits beneath the pictogram, in the opening of the gauge.
         val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = 0xFFFFFFFF.toInt()
             textSize = 17f
             textAlign = Paint.Align.CENTER
             typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
         }
-        canvas.drawText(if (valid) "$level" else "--", 40f, 74f, textPaint)
+        canvas.drawText(if (valid) "$level" else "--", 40f, 78f, textPaint)
         canvas.restore()
         return bitmap
     }
