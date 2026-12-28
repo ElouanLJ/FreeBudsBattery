@@ -5,16 +5,16 @@
     android:layout_height="match_parent"
     android:orientation="horizontal"
     android:gravity="center"
-    android:paddingStart="4dp"
-    android:paddingEnd="4dp"
-    android:paddingTop="2dp"
-    android:paddingBottom="2dp"
-    android:background="@android:color/transparent">
+    android:paddingStart="10dp"
+    android:paddingEnd="10dp"
+    android:paddingTop="6dp"
+    android:paddingBottom="6dp"
+    android:background="@drawable/widget_background">
 
     <ImageView
         android:id="@+id/left_ring"
         android:layout_width="0dp"
-        android:layout_height="68dp"
+        android:layout_height="60dp"
         android:layout_weight="1"
         android:contentDescription="Batterie écouteur gauche"
         android:scaleType="fitCenter" />
@@ -22,7 +22,7 @@
     <ImageView
         android:id="@+id/right_ring"
         android:layout_width="0dp"
-        android:layout_height="68dp"
+        android:layout_height="60dp"
         android:layout_weight="1"
         android:contentDescription="Batterie écouteur droit"
         android:scaleType="fitCenter" />
@@ -30,7 +30,7 @@
     <ImageView
         android:id="@+id/case_ring"
         android:layout_width="0dp"
-        android:layout_height="68dp"
+        android:layout_height="60dp"
         android:layout_weight="1"
         android:contentDescription="Batterie du boîtier"
         android:scaleType="fitCenter" />
