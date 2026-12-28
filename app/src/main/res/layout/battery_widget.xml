@@ -19,6 +19,7 @@
         android:orientation="vertical">
 
         <FrameLayout
+            android:id="@+id/left_circle"
             android:layout_width="56dp"
             android:layout_height="56dp"
             android:background="@drawable/battery_circle">
@@ -51,6 +52,7 @@
         android:orientation="vertical">
 
         <FrameLayout
+            android:id="@+id/right_circle"
             android:layout_width="56dp"
             android:layout_height="56dp"
             android:background="@drawable/battery_circle">
@@ -83,6 +85,7 @@
         android:orientation="vertical">
 
         <FrameLayout
+            android:id="@+id/case_circle"
             android:layout_width="56dp"
             android:layout_height="56dp"
             android:background="@drawable/battery_circle">
