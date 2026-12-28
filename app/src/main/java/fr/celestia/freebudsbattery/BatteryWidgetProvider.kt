@@ -66,25 +66,15 @@ class BatteryWidgetProvider : AppWidgetProvider() {
             manager.getAppWidgetIds(component).forEach { updateWidget(context, manager, it) }
         }
 
-        private fun circleForLevel(level: Int): Int = when {
-            level !in 0..100 -> R.drawable.battery_circle_unknown
-            level < 20 -> R.drawable.battery_circle_low
-            level < 50 -> R.drawable.battery_circle_medium
-            else -> R.drawable.battery_circle_high
-        }
-
         private fun updateWidget(context: Context, manager: AppWidgetManager, id: Int) {
             val prefs = context.getSharedPreferences("battery_data", Context.MODE_PRIVATE)
             val left = prefs.getInt("left", -1)
             val right = prefs.getInt("right", -1)
             val case = prefs.getInt("case", -1)
             val views = RemoteViews(context.packageName, R.layout.battery_widget).apply {
-                setTextViewText(R.id.left_battery, if (left in 0..100) "$left%" else "--")
-                setTextViewText(R.id.right_battery, if (right in 0..100) "$right%" else "--")
-                setTextViewText(R.id.case_battery, if (case in 0..100) "$case%" else "--")
-                setInt(R.id.left_circle, "setBackgroundResource", circleForLevel(left))
-                setInt(R.id.right_circle, "setBackgroundResource", circleForLevel(right))
-                setInt(R.id.case_circle, "setBackgroundResource", circleForLevel(case))
+                setImageViewBitmap(R.id.left_ring, BatteryRingRenderer.render(context, left, R.drawable.ic_earbud_left))
+                setImageViewBitmap(R.id.right_ring, BatteryRingRenderer.render(context, right, R.drawable.ic_earbud_right))
+                setImageViewBitmap(R.id.case_ring, BatteryRingRenderer.render(context, case, R.drawable.ic_charging_case))
                 val refreshIntent = Intent(context, BatteryWidgetProvider::class.java).apply {
                     action = ACTION_REFRESH
                 }
