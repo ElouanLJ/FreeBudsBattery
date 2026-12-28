@@ -6,8 +6,8 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.graphics.Color
 import android.widget.RemoteViews
-import java.io.IOException
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
@@ -73,9 +73,7 @@ class BatteryWidgetProvider : AppWidgetProvider() {
         fun scheduleAutomaticRefresh(context: Context) {
             val request = PeriodicWorkRequestBuilder<BatteryRefreshWorker>(15, TimeUnit.MINUTES).build()
             WorkManager.getInstance(context).enqueueUniquePeriodicWork(
-                AUTO_REFRESH_WORK,
-                ExistingPeriodicWorkPolicy.KEEP,
-                request
+                AUTO_REFRESH_WORK, ExistingPeriodicWorkPolicy.KEEP, request
             )
         }
 
@@ -85,18 +83,24 @@ class BatteryWidgetProvider : AppWidgetProvider() {
             manager.getAppWidgetIds(component).forEach { updateWidget(context, manager, it) }
         }
 
-        private fun updateWidget(context: Context, manager: AppWidgetManager, id: Int) {
+        fun updateWidget(context: Context, manager: AppWidgetManager, id: Int) {
             val prefs = context.getSharedPreferences("battery_data", Context.MODE_PRIVATE)
             val left = prefs.getInt("left", -1)
             val right = prefs.getInt("right", -1)
             val case = prefs.getInt("case", -1)
+            val settings = context.getSharedPreferences("widget_settings_$id", Context.MODE_PRIVATE)
+            val sizeDp = settings.getInt("size_dp", 80)
+            val darkBackground = settings.getBoolean("dark_background", false)
             val views = RemoteViews(context.packageName, R.layout.battery_widget).apply {
-                setImageViewBitmap(R.id.left_ring, BatteryRingRenderer.render(context, left, R.drawable.ic_earbud_left))
-                setImageViewBitmap(R.id.right_ring, BatteryRingRenderer.render(context, right, R.drawable.ic_earbud_right))
-                setImageViewBitmap(R.id.case_ring, BatteryRingRenderer.render(context, case, R.drawable.ic_charging_case))
-                val refreshIntent = Intent(context, BatteryWidgetProvider::class.java).apply {
-                    action = ACTION_REFRESH
-                }
+                setImageViewBitmap(R.id.left_ring, BatteryRingRenderer.render(context, left, R.drawable.ic_earbud_left, sizeDp))
+                setImageViewBitmap(R.id.right_ring, BatteryRingRenderer.render(context, right, R.drawable.ic_earbud_right, sizeDp))
+                setImageViewBitmap(R.id.case_ring, BatteryRingRenderer.render(context, case, R.drawable.ic_charging_case, sizeDp))
+                setViewLayoutHeight(R.id.left_ring, sizeDp.toFloat(), android.util.TypedValue.COMPLEX_UNIT_DIP)
+                setViewLayoutHeight(R.id.right_ring, sizeDp.toFloat(), android.util.TypedValue.COMPLEX_UNIT_DIP)
+                setViewLayoutHeight(R.id.case_ring, sizeDp.toFloat(), android.util.TypedValue.COMPLEX_UNIT_DIP)
+                setInt(R.id.widget_root, "setBackgroundColor",
+                    if (darkBackground) Color.argb(210, 12, 16, 25) else Color.TRANSPARENT)
+                val refreshIntent = Intent(context, BatteryWidgetProvider::class.java).apply { action = ACTION_REFRESH }
                 val pending = PendingIntent.getBroadcast(
                     context, id, refreshIntent,
                     PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
