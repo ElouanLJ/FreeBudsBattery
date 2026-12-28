@@ -18,7 +18,7 @@ object BatteryRingRenderer {
         canvas.scale(scale, scale)
 
         val valid = level in 0..100
-        val color = when {
+        val arcColor = when {
             !valid -> 0xFFB0B5BA.toInt()
             level < 20 -> 0xFFFF453A.toInt()
             level < 50 -> 0xFFFFC107.toInt()
@@ -31,7 +31,7 @@ object BatteryRingRenderer {
             strokeCap = Paint.Cap.ROUND
             color = 0xFF424548.toInt()
         }
-        val progress = Paint(track).apply { color = color }
+        val progress = Paint(track).apply { setColor(arcColor) }
         val arc = RectF(9f, 9f, 87f, 87f)
         canvas.drawArc(arc, 135f, 270f, false, track)
         if (valid && level > 0) {
