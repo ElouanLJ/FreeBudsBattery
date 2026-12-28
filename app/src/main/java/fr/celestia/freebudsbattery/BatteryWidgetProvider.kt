@@ -1,13 +1,16 @@
 package fr.celestia.freebudsbattery
 
+import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
 import android.widget.RemoteViews
+import java.io.IOException
 
 class BatteryWidgetProvider : AppWidgetProvider() {
-    override fun onReceive(context: Context, intent: android.content.Intent) {
+    override fun onReceive(context: Context, intent: Intent) {
         val ids = intent.getIntArrayExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS) ?: intArrayOf()
         context.getSharedPreferences("widget_diagnostics", Context.MODE_PRIVATE)
             .edit()
@@ -15,6 +18,22 @@ class BatteryWidgetProvider : AppWidgetProvider() {
             .putString("last_widget_broadcast_ids", ids.joinToString(","))
             .putLong("last_widget_broadcast_time", System.currentTimeMillis())
             .apply()
+
+        if (intent.action == ACTION_REFRESH) {
+            val pending = goAsync()
+            Thread {
+                try {
+                    HuaweiBatteryReader.read(context)
+                } catch (error: Exception) {
+                    context.getSharedPreferences("battery_data", Context.MODE_PRIVATE)
+                        .edit().putString("last_error", error.message ?: "Erreur Bluetooth").apply()
+                } finally {
+                    updateAll(context)
+                    pending.finish()
+                }
+            }.start()
+            return
+        }
         super.onReceive(context, intent)
     }
 
@@ -25,7 +44,6 @@ class BatteryWidgetProvider : AppWidgetProvider() {
             .putLong("last_update", System.currentTimeMillis())
             .putString("last_ids", ids.joinToString(","))
             .apply()
-
         ids.forEach { updateWidget(context, manager, it) }
     }
 
@@ -40,6 +58,8 @@ class BatteryWidgetProvider : AppWidgetProvider() {
     }
 
     companion object {
+        const val ACTION_REFRESH = "fr.celestia.freebudsbattery.REFRESH_BATTERY"
+
         fun updateAll(context: Context) {
             val manager = AppWidgetManager.getInstance(context)
             val component = ComponentName(context, BatteryWidgetProvider::class.java)
@@ -47,10 +67,22 @@ class BatteryWidgetProvider : AppWidgetProvider() {
         }
 
         private fun updateWidget(context: Context, manager: AppWidgetManager, id: Int) {
+            val prefs = context.getSharedPreferences("battery_data", Context.MODE_PRIVATE)
+            val left = prefs.getInt("left", -1)
+            val right = prefs.getInt("right", -1)
+            val case = prefs.getInt("case", -1)
             val views = RemoteViews(context.packageName, R.layout.battery_widget).apply {
-                setTextViewText(R.id.left_battery, "--")
-                setTextViewText(R.id.right_battery, "--")
-                setTextViewText(R.id.case_battery, "--")
+                setTextViewText(R.id.left_battery, if (left in 0..100) "$left%" else "--")
+                setTextViewText(R.id.right_battery, if (right in 0..100) "$right%" else "--")
+                setTextViewText(R.id.case_battery, if (case in 0..100) "$case%" else "--")
+                val refreshIntent = Intent(context, BatteryWidgetProvider::class.java).apply {
+                    action = ACTION_REFRESH
+                }
+                val pending = PendingIntent.getBroadcast(
+                    context, id, refreshIntent,
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                )
+                setOnClickPendingIntent(R.id.widget_root, pending)
             }
             manager.updateAppWidget(id, views)
         }
