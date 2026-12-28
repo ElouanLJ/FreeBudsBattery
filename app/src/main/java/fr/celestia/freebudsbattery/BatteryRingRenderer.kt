@@ -52,7 +52,7 @@ object BatteryRingRenderer {
             textAlign = Paint.Align.CENTER
             typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
         }
-        canvas.drawText(if (valid) "$level" else "--", 40f, 78f, textPaint)
+        if (valid) canvas.drawText("$level", 40f, 78f, textPaint)
         canvas.restore()
         return bitmap
     }
