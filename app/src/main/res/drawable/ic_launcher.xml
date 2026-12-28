@@ -4,17 +4,38 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path android:fillColor="#07172C" android:pathData="M0,0h108v108h-108z" />
+
+    <!-- Navy app-icon background -->
     <path
-        android:fillColor="#00172D"
+        android:fillColor="#07172C"
+        android:pathData="M0,0h108v108h-108z" />
+
+    <!-- Same open-bottom ring as the widget -->
+    <path
+        android:fillColor="@android:color/transparent"
         android:strokeColor="#00C781"
-        android:strokeWidth="6"
-        android:pathData="M54,12 A42,42 0,1 1,53.9 12" />
+        android:strokeWidth="7.5"
+        android:strokeLineCap="round"
+        android:pathData="M17.6,75 A42,42 0,1 1,90.4,75" />
+
+    <!-- White battery pictogram -->
     <path
         android:fillColor="#FFFFFFFF"
-        android:pathData="M45,34h18c3.3,0 6,2.7 6,6v29c0,3.3 -2.7,6 -6,6h-18c-3.3,0 -6,-2.7 -6,-6v-29c0,-3.3 2.7,-6 6,-6z M49,28h10v6h-10z" />
-    <path android:fillColor="#07172C" android:pathData="M48,43h12v3h-12z M48,51h12v3h-12z M48,59h12v3h-12z" />
+        android:pathData="M45,35h18c3.3,0 6,2.7 6,6v25c0,3.3 -2.7,6 -6,6h-18c-3.3,0 -6,-2.7 -6,-6v-25c0,-3.3 2.7,-6 6,-6z M49,29h10v6h-10z" />
+    <path
+        android:fillColor="#07172C"
+        android:pathData="M47,43h14v3h-14z M47,51h14v3h-14z M47,59h14v3h-14z" />
+
+    <!-- Bold 100 in the ring opening, matching the widget layout -->
     <path
         android:fillColor="#FFFFFFFF"
-        android:pathData="M27,88h4v-10h-4z M24,81l5,-5 5,5h-3v7h-4v-7z M42,78h9v3h-6v2h5v3h-5v2h6v3h-9z M56,78h9v3h-6v2h5v3h-5v2h6v3h-9z M70,78h9v3h-6v2h5v3h-5v2h6v3h-9z" />
+        android:fillType="evenOdd"
+        android:pathData="
+            M36,89 L42,85 L47,85 L47,102 L41,102 L41,92 L36,95 Z
+            M53,86 C49,86 48,89 48,94 L48,95 C48,100 50,103 55,103
+            C60,103 62,100 62,95 L62,94 C62,89 60,86 55,86 Z
+            M54,91 C54,90 54.5,89.5 55,89.5 C56,89.5 56,90 56,91 L56,98 C56,99 55.5,99.5 55,99.5 C54.5,99.5 54,99 54,98 Z
+            M66,86 C62,86 61,89 61,94 L61,95 C61,100 63,103 68,103
+            C73,103 75,100 75,95 L75,94 C75,89 73,86 68,86 Z
+            M67,91 C67,90 67.5,89.5 68,89.5 C69,89.5 69,90 69,91 L69,98 C69,99 68.5,99.5 68,99.5 C67.5,99.5 67,99 67,98 Z" />
 </vector>
