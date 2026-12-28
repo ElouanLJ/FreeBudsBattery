@@ -16,6 +16,7 @@ import android.view.Gravity
 import android.view.View
 import android.widget.Button
 import android.widget.LinearLayout
+import android.widget.ImageView
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
@@ -26,9 +27,9 @@ import java.util.Locale
 class MainActivity : Activity() {
     private lateinit var diagnostic: TextView
     private lateinit var batteryStatus: TextView
-    private lateinit var leftValue: TextView
-    private lateinit var rightValue: TextView
-    private lateinit var caseValue: TextView
+    private lateinit var leftPreview: ImageView
+    private lateinit var rightPreview: ImageView
+    private lateinit var casePreview: ImageView
     private lateinit var connectionStatus: TextView
 
     private val pageColor = Color.rgb(13, 17, 26)
@@ -85,14 +86,14 @@ class MainActivity : Activity() {
         val batteryCard = panel().apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
-            setPadding(dp(8), dp(20), dp(8), dp(18))
+            setPadding(dp(6), dp(10), dp(6), dp(10))
         }
-        val leftColumn = batteryColumn("GAUCHE").also { leftValue = it.second }
-        val rightColumn = batteryColumn("DROITE").also { rightValue = it.second }
-        val caseColumn = batteryColumn("BOÎTIER").also { caseValue = it.second }
-        batteryCard.addView(leftColumn.first, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-        batteryCard.addView(rightColumn.first, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-        batteryCard.addView(caseColumn.first, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        leftPreview = batteryPreview()
+        rightPreview = batteryPreview()
+        casePreview = batteryPreview()
+        listOf(leftPreview, rightPreview, casePreview).forEach { preview ->
+            batteryCard.addView(preview, LinearLayout.LayoutParams(0, dp(112), 1f))
+        }
         root.addView(batteryCard)
 
         batteryStatus = text("Les données apparaîtront ici après la première lecture.", 12f, mutedColor)
@@ -145,27 +146,10 @@ class MainActivity : Activity() {
         setContentView(scroll)
     }
 
-    private fun batteryColumn(label: String): Pair<LinearLayout, TextView> {
-        val column = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-        }
-        val icon = TextView(this).apply {
-            text = when (label) { "GAUCHE" -> "◖"; "DROITE" -> "◗"; else -> "▱" }
-            textSize = 27f
-            gravity = Gravity.CENTER
-            setTextColor(Color.WHITE)
-            typeface = Typeface.DEFAULT_BOLD
-        }
-        val value = text("--", 25f, Color.WHITE, true).apply {
-            gravity = Gravity.CENTER
-            setPadding(0, dp(4), 0, dp(2))
-        }
-        val name = text(label, 10f, mutedColor, true).apply { gravity = Gravity.CENTER }
-        column.addView(icon, LinearLayout.LayoutParams(-1, dp(38)))
-        column.addView(value, LinearLayout.LayoutParams(-1, dp(34)))
-        column.addView(name)
-        return column to value
+    private fun batteryPreview() = ImageView(this).apply {
+        scaleType = ImageView.ScaleType.FIT_CENTER
+        contentDescription = "Aperçu du niveau de batterie"
+        setImageBitmap(BatteryRingRenderer.render(this@MainActivity, -1, R.drawable.ic_earbud_left))
     }
 
     private fun panel() = LinearLayout(this).apply {
@@ -240,9 +224,9 @@ class MainActivity : Activity() {
     }
 
     private fun updateValues(left: Int, right: Int, case: Int) {
-        leftValue.text = if (left in 0..100) "$left" else "--"
-        rightValue.text = if (right in 0..100) "$right" else "--"
-        caseValue.text = if (case in 0..100) "$case" else "--"
+        leftPreview.setImageBitmap(BatteryRingRenderer.render(this, left, R.drawable.ic_earbud_left))
+        rightPreview.setImageBitmap(BatteryRingRenderer.render(this, right, R.drawable.ic_earbud_right))
+        casePreview.setImageBitmap(BatteryRingRenderer.render(this, case, R.drawable.ic_charging_case))
     }
 
     private fun showSavedBattery() {
