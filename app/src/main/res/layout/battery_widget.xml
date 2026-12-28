@@ -11,66 +11,27 @@
     android:paddingBottom="2dp"
     android:background="@android:color/transparent">
 
-    <LinearLayout
+    <ImageView
+        android:id="@+id/left_ring"
         android:layout_width="0dp"
-        android:layout_height="wrap_content"
+        android:layout_height="84dp"
         android:layout_weight="1"
-        android:gravity="center"
-        android:orientation="vertical">
-        <ImageView
-            android:id="@+id/left_ring"
-            android:layout_width="76dp"
-            android:layout_height="76dp"
-            android:contentDescription="Batterie écouteur gauche"
-            android:scaleType="fitCenter" />
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="1dp"
-            android:text="Gauche"
-            android:textColor="#FFE8E8E8"
-            android:textSize="10sp" />
-    </LinearLayout>
+        android:contentDescription="Batterie écouteur gauche"
+        android:scaleType="fitCenter" />
 
-    <LinearLayout
+    <ImageView
+        android:id="@+id/right_ring"
         android:layout_width="0dp"
-        android:layout_height="wrap_content"
+        android:layout_height="84dp"
         android:layout_weight="1"
-        android:gravity="center"
-        android:orientation="vertical">
-        <ImageView
-            android:id="@+id/right_ring"
-            android:layout_width="76dp"
-            android:layout_height="76dp"
-            android:contentDescription="Batterie écouteur droit"
-            android:scaleType="fitCenter" />
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="1dp"
-            android:text="Droite"
-            android:textColor="#FFE8E8E8"
-            android:textSize="10sp" />
-    </LinearLayout>
+        android:contentDescription="Batterie écouteur droit"
+        android:scaleType="fitCenter" />
 
-    <LinearLayout
+    <ImageView
+        android:id="@+id/case_ring"
         android:layout_width="0dp"
-        android:layout_height="wrap_content"
+        android:layout_height="84dp"
         android:layout_weight="1"
-        android:gravity="center"
-        android:orientation="vertical">
-        <ImageView
-            android:id="@+id/case_ring"
-            android:layout_width="76dp"
-            android:layout_height="76dp"
-            android:contentDescription="Batterie du boîtier"
-            android:scaleType="fitCenter" />
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="1dp"
-            android:text="Boîtier"
-            android:textColor="#FFE8E8E8"
-            android:textSize="10sp" />
-    </LinearLayout>
+        android:contentDescription="Batterie du boîtier"
+        android:scaleType="fitCenter" />
 </LinearLayout>
