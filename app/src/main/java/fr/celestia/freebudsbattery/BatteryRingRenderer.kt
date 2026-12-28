@@ -28,20 +28,20 @@ object BatteryRingRenderer {
         // Thick, open-bottom battery gauge matching the supplied reference.
         val track = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.STROKE
-            strokeWidth = 9.5f
+            strokeWidth = 11f
             strokeCap = Paint.Cap.ROUND
             color = 0xFF414244.toInt()
         }
         val progress = Paint(track).apply { color = arcColor }
         val arc = RectF(5.5f, 5.5f, 74.5f, 74.5f)
-        canvas.drawArc(arc, 135f, 270f, false, track)
+        canvas.drawArc(arc, 150f, 240f, false, track)
         if (valid && level > 0) {
-            canvas.drawArc(arc, 135f, 270f * level / 100f, false, progress)
+            canvas.drawArc(arc, 150f, 240f * level / 100f, false, progress)
         }
 
         // Device pictogram sits in the middle of the open ring, slightly below center.
         context.getDrawable(iconRes)?.let { icon ->
-            icon.setBounds(Rect(29, 30, 51, 56))
+            icon.setBounds(Rect(27, 28, 53, 59))
             icon.draw(canvas)
         }
 
