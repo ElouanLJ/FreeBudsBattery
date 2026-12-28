@@ -21,6 +21,11 @@
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/battery_widget_info"/>
         </receiver>
+        <receiver android:name=".BluetoothConnectionReceiver" android:exported="true">
+            <intent-filter>
+                <action android:name="android.bluetooth.device.action.ACL_CONNECTED" />
+            </intent-filter>
+        </receiver>
         <receiver android:name=".WidgetPinReceiver" android:exported="false" />
     </application>
 </manifest>
