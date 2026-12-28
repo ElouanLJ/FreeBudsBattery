@@ -8,9 +8,9 @@ import android.graphics.Rect
 import android.graphics.RectF
 
 object BatteryRingRenderer {
-    fun render(context: Context, level: Int, iconRes: Int, sizeDp: Int = 80): Bitmap {
+    fun render(context: Context, level: Int, iconRes: Int, sizeDp: Int = 58): Bitmap {
         val density = context.resources.displayMetrics.density
-        val size = (sizeDp * density).toInt().coerceAtLeast(80)
+        val size = (sizeDp * density).toInt().coerceAtLeast(1)
         val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
         val scale = size / 80f
