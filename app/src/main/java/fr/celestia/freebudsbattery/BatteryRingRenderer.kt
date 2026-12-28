@@ -6,7 +6,6 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.RectF
-import androidx.core.content.ContextCompat
 
 object BatteryRingRenderer {
     fun render(context: Context, level: Int, iconRes: Int): Bitmap {
@@ -39,7 +38,7 @@ object BatteryRingRenderer {
             canvas.drawArc(arc, 135f, 270f * level / 100f, false, progress)
         }
 
-        val icon = ContextCompat.getDrawable(context, iconRes)
+        val icon = context.getDrawable(iconRes)
         if (icon != null) {
             val iconBounds = Rect(35, 29, 61, 55)
             icon.setBounds(iconBounds)
