@@ -35,7 +35,7 @@ class MainActivity : Activity() {
     private val pageColor = Color.rgb(13, 17, 26)
     private val cardColor = Color.rgb(25, 31, 43)
     private val mutedColor = Color.rgb(157, 168, 185)
-    private val accentColor = Color.rgb(125, 111, 255)
+    private val accentColor = Color.rgb(0, 205, 235)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -43,6 +43,7 @@ class MainActivity : Activity() {
         showSavedBattery()
         BatteryWidgetProvider.updateAll(this)
         refreshDiagnostic()
+        requestBluetoothPermissionOnLaunch()
     }
 
     override fun onResume() {
@@ -60,50 +61,69 @@ class MainActivity : Activity() {
         }
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(22), dp(28), dp(22), dp(28))
+            setPadding(dp(20), dp(24), dp(20), dp(28))
         }
         scroll.addView(root)
 
-        val eyebrow = text("HUAWEI AUDIO  •  SE 2", 11f, mutedColor, true)
-        root.addView(eyebrow)
-        root.addView(text("FreeBuds Battery", 30f, Color.WHITE, true).apply {
-            setPadding(0, dp(5), 0, dp(4))
+        val header = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        val logo = ImageView(this).apply {
+            setImageResource(R.drawable.ic_launcher_image)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+        }
+        header.addView(logo, LinearLayout.LayoutParams(dp(54), dp(54)))
+        val heading = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(12), 0, 0, 0)
+        }
+        heading.addView(text("FreeBuds Battery", 23f, Color.WHITE, true))
+        heading.addView(text("Huawei FreeBuds SE 2", 13f, mutedColor).apply {
+            setPadding(0, dp(3), 0, 0)
         })
-        root.addView(text("Le niveau de batterie, en un coup d’œil.", 14f, mutedColor))
+        header.addView(heading, LinearLayout.LayoutParams(0, -2, 1f))
+        root.addView(header)
 
         val statusCard = panel().apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(16), dp(13), dp(16), dp(13))
+            background = rounded(Color.rgb(20, 42, 51), 18)
+            setPadding(dp(14), dp(13), dp(14), dp(13))
         }
-        connectionStatus = text("●  En attente des écouteurs", 13f, Color.rgb(190, 183, 255), true)
-        statusCard.addView(connectionStatus, LinearLayout.LayoutParams(0, dp(26), 1f))
+        val statusDot = text("●", 13f, accentColor, true)
+        statusCard.addView(statusDot, LinearLayout.LayoutParams(dp(22), -2))
+        connectionStatus = text("En attente des écouteurs", 13f, Color.rgb(220, 244, 248), true)
+        statusCard.addView(connectionStatus)
         root.addView(statusCard, marginParams(top = 24))
 
-        root.addView(text("NIVEAUX DE BATTERIE", 11f, mutedColor, true).apply {
-            setPadding(dp(2), dp(25), 0, dp(12))
+        root.addView(text("BATTERIES", 11f, mutedColor, true).apply {
+            letterSpacing = 0.12f
+            setPadding(dp(2), dp(28), 0, dp(12))
         })
         val batteryCard = panel().apply {
-            orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
-            setPadding(dp(6), dp(10), dp(6), dp(10))
+            background = rounded(Color.rgb(21, 27, 38), 26)
+            setPadding(dp(8), dp(12), dp(8), dp(12))
         }
-        leftPreview = batteryPreview()
-        rightPreview = batteryPreview()
-        casePreview = batteryPreview()
+        leftPreview = batteryPreview(R.drawable.ic_earbud_left, "Écouteur gauche")
+        rightPreview = batteryPreview(R.drawable.ic_earbud_right, "Écouteur droit")
+        casePreview = batteryPreview(R.drawable.ic_charging_case, "Boîtier de charge")
         listOf(leftPreview, rightPreview, casePreview).forEach { preview ->
-            batteryCard.addView(preview, LinearLayout.LayoutParams(0, dp(88), 1f))
+            batteryCard.addView(preview, LinearLayout.LayoutParams(0, dp(96), 1f))
         }
         root.addView(batteryCard)
 
-        batteryStatus = text("Les données apparaîtront ici après la première lecture.", 12f, mutedColor)
+        batteryStatus = text("Les niveaux s’afficheront ici dès la première lecture.", 12f, mutedColor)
+        batteryStatus.gravity = Gravity.CENTER
         root.addView(batteryStatus, marginParams(top = 12))
 
         val readButton = Button(this).apply {
             text = "Actualiser les batteries"
             isAllCaps = false
             textSize = 15f
-            setTextColor(Color.WHITE)
+            typeface = Typeface.create("sans-serif", Typeface.BOLD)
+            setTextColor(Color.rgb(5, 23, 30))
             background = rounded(accentColor, 18)
             setPadding(dp(12), dp(8), dp(12), dp(8))
             setOnClickListener { requestBatteryRead() }
@@ -111,45 +131,37 @@ class MainActivity : Activity() {
         root.addView(readButton, LinearLayout.LayoutParams(-1, dp(54)).apply { topMargin = dp(22) })
 
         val widgetButton = Button(this).apply {
-            text = "Ajouter / gérer le widget"
+            text = "Ajouter le widget"
             isAllCaps = false
             textSize = 14f
             setTextColor(Color.WHITE)
-            background = rounded(Color.rgb(48, 56, 73), 18)
+            background = rounded(Color.rgb(43, 53, 68), 18)
             setOnClickListener { requestWidgetPin() }
         }
         root.addView(widgetButton, LinearLayout.LayoutParams(-1, dp(50)).apply { topMargin = dp(10) })
 
-        root.addView(text("MISE À JOUR AUTOMATIQUE", 11f, mutedColor, true).apply {
-            setPadding(dp(2), dp(26), 0, dp(8))
+        root.addView(text("ACTUALISATION AUTOMATIQUE", 11f, mutedColor, true).apply {
+            letterSpacing = 0.10f
+            setPadding(dp(2), dp(28), 0, dp(10))
         })
         root.addView(panel().apply {
-            setPadding(dp(16), dp(14), dp(16), dp(14))
-            addView(text("Le widget vérifie les batteries périodiquement et lors de la reconnexion Bluetooth. Android peut décaler certaines actualisations pour économiser la batterie.", 13f, mutedColor))
+            background = rounded(Color.rgb(21, 27, 38), 20)
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(15), dp(15), dp(15), dp(15))
+            addView(text("↻", 25f, accentColor, true), LinearLayout.LayoutParams(dp(34), -2))
+            addView(text("Les batteries sont actualisées périodiquement et lors de la reconnexion Bluetooth. Android peut décaler certaines lectures pour économiser la batterie.", 12f, mutedColor))
         })
 
-        val diagnosticTitle = text("DIAGNOSTIC", 11f, mutedColor, true).apply {
-            setPadding(dp(2), dp(26), 0, dp(8))
-        }
-        root.addView(diagnosticTitle)
-        diagnostic = text("", 11f, mutedColor).apply { setPadding(dp(16), dp(14), dp(16), dp(14)) }
-        val diagnosticPanel = panel().apply { addView(diagnostic) }
-        root.addView(diagnosticPanel)
-        val refreshDiagnosticButton = Button(this).apply {
-            text = "Actualiser le diagnostic"
-            isAllCaps = false
-            setTextColor(Color.WHITE)
-            background = rounded(Color.rgb(48, 56, 73), 16)
-            setOnClickListener { refreshDiagnostic() }
-        }
-        root.addView(refreshDiagnosticButton, LinearLayout.LayoutParams(-1, dp(46)).apply { topMargin = dp(10) })
+        // Keep diagnostic state available internally without exposing technical details in the main screen.
+        diagnostic = text("", 10f, mutedColor)
         setContentView(scroll)
     }
 
-    private fun batteryPreview() = ImageView(this).apply {
+    private fun batteryPreview(iconRes: Int, description: String) = ImageView(this).apply {
         scaleType = ImageView.ScaleType.FIT_CENTER
-        contentDescription = "Aperçu du niveau de batterie"
-        setImageBitmap(BatteryRingRenderer.render(this@MainActivity, -1, R.drawable.ic_earbud_left))
+        contentDescription = description
+        setImageBitmap(BatteryRingRenderer.render(this@MainActivity, -1, iconRes))
     }
 
     private fun panel() = LinearLayout(this).apply {
@@ -175,6 +187,16 @@ class MainActivity : Activity() {
     }
 
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
+
+    private fun requestBluetoothPermissionOnLaunch() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+            checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) {
+            connectionStatus.text = "Autorisation Bluetooth requise"
+            requestPermissions(arrayOf(Manifest.permission.BLUETOOTH_CONNECT), REQUEST_BLUETOOTH)
+        } else {
+            readBatteryInBackground()
+        }
+    }
 
     private fun requestBatteryRead() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
