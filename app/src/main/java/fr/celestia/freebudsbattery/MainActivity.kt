@@ -92,7 +92,7 @@ class MainActivity : Activity() {
         rightPreview = batteryPreview()
         casePreview = batteryPreview()
         listOf(leftPreview, rightPreview, casePreview).forEach { preview ->
-            batteryCard.addView(preview, LinearLayout.LayoutParams(0, dp(112), 1f))
+            batteryCard.addView(preview, LinearLayout.LayoutParams(0, dp(88), 1f))
         }
         root.addView(batteryCard)
 
